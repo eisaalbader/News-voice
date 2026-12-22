@@ -63,6 +63,7 @@ def read_feed(url, google):
         source = ""
         if google and " - " in title:  # Google News titles end with " - Source"
             title, source = title.rsplit(" - ", 1)
+        title = tidy(title)
         d = when(it)
         if d and NOW - d > MAX_AGE:
             continue
@@ -71,8 +72,23 @@ def read_feed(url, google):
     return out
 
 
+STOP = set("the and for with from that this into over after amid its are has have will says said new kuwait kuwaiti saudi gulf".split())
+
+
 def words(s):
-    return set(re.findall(r"[a-z0-9]{3,}", s.lower()))
+    return {w[:-1] if w.endswith("s") and len(w) > 4 else w for w in re.findall(r"[a-z0-9]{3,}", s.lower())} - STOP
+
+
+def same_story(a, b):
+    both = len(a & b)
+    return both >= 3 and both / max(1, min(len(a), len(b))) >= 0.4 or both / max(1, min(len(a), len(b))) > 0.6
+
+
+def tidy(title):
+    title = re.sub(r"^([A-Z0-9&]{2,}[ -])+-?\s*(?=[A-Z])", "", title)  # "INDIA RUPEE-Rupee ..." wire tags
+    title = re.sub(r"[:|-]\s*(Reuters|Bloomberg|report|sources?)$", "", title, flags=re.I)
+    title = re.sub(r"\s*\((ASX|NYSE|NASDAQ|TADAWUL|LSE):[A-Z.]+\)", "", title)
+    return title.strip(" -:")
 
 
 def first_sentences(desc, title, limit=45):
@@ -120,11 +136,16 @@ def main():
         pool = []
         for f in sec["feeds"]:
             pool += read_feed(f["url"], f.get("google", False))
-        pool.sort(key=lambda x: x["date"] or NOW - MAX_AGE, reverse=True)
+        trusted = [t.lower() for t in cfg["trusted"]]
+        def rank(x):  # own feeds and known outlets first, then newest
+            src = x["source"].lower()
+            ok = not src or any(t in src for t in trusted)
+            return (ok, x["date"] or NOW - MAX_AGE)
+        pool.sort(key=rank, reverse=True)
         picked = []
         for it in pool:
             w = words(it["title"])
-            if len(w) < 3 or any(len(w & s) / len(w | s) > 0.45 for s in seen):
+            if len(w) < 3 or any(same_story(w, s) for s in seen):
                 continue
             if any(re.search(x, it["title"], re.I) for x in cfg.get("skip", [])):
                 continue
@@ -143,12 +164,11 @@ def main():
         para = [sec["intro"]]
         for i, it in enumerate(picked):
             lead = sec["joins"][i % len(sec["joins"])] if i else ""
-            src = f" {sec['from']} {it['source']}." if it["source"] and i % 2 == 0 else ""
             body = spoken(it["title"])
             if lead:
                 body = lead + " " + body
             extra = first_sentences(it["desc"], it["title"])
-            sentence = body + (" " + spoken(extra) if extra else "") + src
+            sentence = body + (" " + spoken(extra) if extra else "")
             if total + len(sentence.split()) > TARGET_WORDS:
                 break
             para.append(sentence)

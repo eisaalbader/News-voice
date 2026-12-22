@@ -1,46 +1,173 @@
 {
-  "skip": ["horoscope", "lottery", "obituar", "\\bquiz\\b", "live updates", "photos:"],
-  "sections": [
+ "skip": [
+  "horoscope",
+  "lottery",
+  "obituar",
+  "\\bquiz\\b",
+  "live updates",
+  "photos:",
+  "placeholder",
+  "here's where i'd",
+  "\\?$",
+  "^meet ",
+  "magic number",
+  "\\bi'd\\b",
+  "\\bi'm\\b",
+  "\\bsponsored\\b",
+  "press release",
+  "\\bweek ended\\b"
+ ],
+ "sections": [
+  {
+   "name": "Kuwait",
+   "max": 6,
+   "intro": "We start in Kuwait.",
+   "joins": [
+    "Also in Kuwait,",
+    "Meanwhile,",
+    "And",
+    "In other local news,"
+   ],
+   "feeds": [
     {
-      "name": "Kuwait", "max": 6, "intro": "We start in Kuwait.", "from": "That's from",
-      "joins": ["Also in Kuwait,", "Meanwhile,", "And", "In other local news,"],
-      "feeds": [
-        {"url": "https://www.arabtimesonline.com/rssFeed/30/"},
-        {"url": "https://www.arabtimesonline.com/rssFeed/73/"},
-        {"url": "https://news.google.com/rss/search?q=Kuwait+(economy+OR+Boursa+OR+bank+OR+oil+OR+contract+OR+tender)+when:1d&hl=en-US&gl=US&ceid=US:en", "google": true}
-      ]
+     "url": "https://www.arabtimesonline.com/rssFeed/30/"
     },
     {
-      "name": "Gulf", "max": 5, "intro": "Now to the Gulf.", "from": "That's from",
-      "joins": ["Also in the region,", "Meanwhile,", "And"],
-      "feeds": [
-        {"url": "https://news.google.com/rss/search?q=(Saudi+OR+UAE+OR+Qatar+OR+Oman+OR+Bahrain)+(economy+OR+contract+OR+investment+OR+bank)+when:1d&hl=en-US&gl=US&ceid=US:en", "google": true},
-        {"url": "https://news.google.com/rss/search?q=GCC+markets+OR+Tadawul+OR+%22Dubai+Financial+Market%22+when:1d&hl=en-US&gl=US&ceid=US:en", "google": true}
-      ]
+     "url": "https://www.arabtimesonline.com/rssFeed/73/"
     },
     {
-      "name": "Startups", "max": 3, "intro": "In startups.", "from": "That's from",
-      "joins": ["Also,", "And"],
-      "feeds": [
-        {"url": "https://www.wamda.com/feed"},
-        {"url": "https://news.google.com/rss/search?q=(Kuwait+OR+Saudi+OR+UAE)+startup+raises+when:2d&hl=en-US&gl=US&ceid=US:en", "google": true}
-      ]
-    },
-    {
-      "name": "World", "max": 5, "intro": "Now the world.", "from": "That's from",
-      "joins": ["Also,", "Meanwhile,", "And"],
-      "feeds": [
-        {"url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en", "google": true},
-        {"url": "https://news.google.com/rss/search?q=(%22stock+market%22+OR+%22oil+prices%22+OR+%22Federal+Reserve%22)+when:1d&hl=en-US&gl=US&ceid=US:en", "google": true}
-      ]
-    },
-    {
-      "name": "AI", "max": 4, "intro": "And in A I and tech.", "from": "That's from",
-      "joins": ["Also,", "Meanwhile,", "And"],
-      "feeds": [
-        {"url": "https://techcrunch.com/feed/"},
-        {"url": "https://news.google.com/rss/search?q=AI+(model+OR+launch+OR+chips+OR+funding)+when:1d&hl=en-US&gl=US&ceid=US:en", "google": true}
-      ]
+     "url": "https://news.google.com/rss/search?q=Kuwait+(economy+OR+Boursa+OR+bank+OR+oil+OR+contract+OR+tender)+when:1d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
     }
-  ]
+   ]
+  },
+  {
+   "name": "Gulf",
+   "max": 6,
+   "intro": "Now to the Gulf.",
+   "joins": [
+    "Also in the region,",
+    "Meanwhile,",
+    "And"
+   ],
+   "feeds": [
+    {
+     "url": "https://news.google.com/rss/search?q=(Saudi+OR+UAE+OR+Qatar+OR+Oman+OR+Bahrain)+(economy+OR+contract+OR+investment+OR+bank)+when:1d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    },
+    {
+     "url": "https://news.google.com/rss/search?q=GCC+markets+OR+Tadawul+OR+%22Dubai+Financial+Market%22+when:1d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    }
+   ]
+  },
+  {
+   "name": "Startups",
+   "max": 4,
+   "intro": "In startups.",
+   "joins": [
+    "Also,",
+    "And"
+   ],
+   "feeds": [
+    {
+     "url": "https://www.wamda.com/feed"
+    },
+    {
+     "url": "https://news.google.com/rss/search?q=(Kuwait+OR+Saudi+OR+UAE)+startup+raises+when:2d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    }
+   ]
+  },
+  {
+   "name": "World",
+   "max": 6,
+   "intro": "Now the world.",
+   "joins": [
+    "Also,",
+    "Meanwhile,",
+    "And"
+   ],
+   "feeds": [
+    {
+     "url": "https://news.google.com/rss/search?q=(economy+OR+markets+OR+%22central+bank%22+OR+earnings+OR+merger)+(Reuters+OR+Bloomberg+OR+CNBC)+when:1d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    },
+    {
+     "url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    }
+   ]
+  },
+  {
+   "name": "AI",
+   "max": 5,
+   "intro": "And in A I and tech.",
+   "joins": [
+    "Also,",
+    "Meanwhile,",
+    "And"
+   ],
+   "feeds": [
+    {
+     "url": "https://techcrunch.com/feed/"
+    },
+    {
+     "url": "https://news.google.com/rss/search?q=AI+(model+OR+launch+OR+chips+OR+funding)+when:1d&hl=en-US&gl=US&ceid=US:en",
+     "google": true
+    }
+   ]
+  }
+ ],
+ "trusted": [
+  "Reuters",
+  "Bloomberg",
+  "Arab Times",
+  "Kuwait Times",
+  "KUNA",
+  "Times Kuwait",
+  "Arab News",
+  "Zawya",
+  "Argaam",
+  "The National",
+  "Gulf News",
+  "Khaleej Times",
+  "Peninsula",
+  "Oman Observer",
+  "Times of Oman",
+  "Gulf Daily News",
+  "CNBC",
+  "Associated Press",
+  "AP News",
+  "Financial Times",
+  "Wall Street Journal",
+  "TechCrunch",
+  "The Verge",
+  "Wamda",
+  "MAGNiTT",
+  "AGBI",
+  "Asharq",
+  "Oil & Gas Middle East",
+  "MEED",
+  "Al Arabiya",
+  "Saudi Gazette",
+  "WAM",
+  "Gulf Business",
+  "Arabian Business",
+  "Economy Middle East",
+  "BBC",
+  "CNN",
+  "Forbes",
+  "Fortune",
+  "Axios",
+  "Wired",
+  "Ars Technica",
+  "The Information",
+  "Semafor",
+  "Nikkei",
+  "MarketWatch",
+  "Barron",
+  "Yahoo Finance",
+  "Enterprise"
+ ]
 }
