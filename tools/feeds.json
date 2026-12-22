@@ -20,7 +20,7 @@
  "sections": [
   {
    "name": "Kuwait",
-   "max": 6,
+   "max": 7,
    "intro": "We start in Kuwait.",
    "joins": [
     "Also in Kuwait,",
@@ -43,7 +43,7 @@
   },
   {
    "name": "Gulf",
-   "max": 6,
+   "max": 7,
    "intro": "Now to the Gulf.",
    "joins": [
     "Also in the region,",
@@ -81,7 +81,7 @@
   },
   {
    "name": "World",
-   "max": 6,
+   "max": 7,
    "intro": "Now the world.",
    "joins": [
     "Also,",

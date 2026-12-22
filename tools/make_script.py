@@ -85,6 +85,7 @@ def same_story(a, b):
 
 
 def tidy(title):
+    title = re.sub(r"^(EXCLUSIVE|COMMENTARY|ANALYSIS|OPINION|BREAKING|UPDATE\s*\d*|FACTBOX|EXPLAINER)\s*[:-]\s*", "", title, flags=re.I)
     title = re.sub(r"^([A-Z0-9&]{2,}[ -])+-?\s*(?=[A-Z])", "", title)  # "INDIA RUPEE-Rupee ..." wire tags
     title = re.sub(r"[:|-]\s*(Reuters|Bloomberg|report|sources?)$", "", title, flags=re.I)
     title = re.sub(r"\s*\((ASX|NYSE|NASDAQ|TADAWUL|LSE):[A-Z.]+\)", "", title)
@@ -97,9 +98,13 @@ def first_sentences(desc, title, limit=45):
         return ""
     desc = re.sub(r"\(?\b(KUNA|AFP|Reuters|AP|WAM|SPA)\b\)?\s*[-:–]+\s*", "", desc)
     desc = re.split(r"\s(The post|Read more|Continue reading)\b", desc)[0]
+    desc = re.sub(r"^[A-Z][A-Z .,]+,\s*\w{3}\.? \d{1,2}\s*[:-]\s*", "", desc)  # "KUWAIT CITY, Dec 22:" dateline
+    desc = re.sub(r"(?<=[a-z0-9])\.(?=[A-Z])", ". ", desc)
     parts = re.split(r"(?<=[.!?])\s+", desc)
     keep, n = [], 0
     for p in parts:
+        if p.endswith(("...", "…", "[…]")):
+            break
         w = len(p.split())
         if n and n + w > limit:
             break
