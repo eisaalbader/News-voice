@@ -1,0 +1,81 @@
+name: Morning voice
+
+on:
+  schedule:
+    - cron: "45 2 * * *"   # 5:45 AM Kuwait, so the mp3 is ready before the 6:44 page update
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Day to make (YYYY-MM-DD, Kuwait). Empty = today"
+        required: false
+  push:
+    branches: [main, "claude/**"]
+    paths: ["scripts/*.txt", "tools/**", ".github/workflows/morning-voice.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: morning-voice
+  cancel-in-progress: false
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Cache the Kokoro model files
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kokoro
+          key: kokoro-model-files-v1.0
+
+      - name: Install Kokoro and ffmpeg
+        run: |
+          pip install -r tools/requirements.txt
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
+      - name: Pick the day
+        run: |
+          D="${{ github.event.inputs.date }}"
+          [ -z "$D" ] && D=$(TZ=Asia/Kuwait date +%F)
+          echo "DAY=$D" >> "$GITHUB_ENV"
+
+      - name: Write the script
+        run: |
+          mkdir -p out
+          if [ -f "scripts/$DAY.txt" ]; then
+            echo "Using scripts/$DAY.txt"
+            cp "scripts/$DAY.txt" out/script.txt
+          else
+            python3 tools/make_script.py out/script.txt "$DAY"
+          fi
+          cat out/script.txt
+
+      - name: Make the audio
+        run: python3 tools/voice.py out/script.txt out/briefing.mp3
+
+      - name: Publish to the audio branch (last 30 days, one commit)
+        run: |
+          git config user.name "news-voice bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin audio 2>/dev/null; then
+            git worktree add site FETCH_HEAD
+          else
+            git worktree add --detach site && (cd site && git rm -rq . )
+          fi
+          python3 tools/publish.py site "$DAY" out/briefing.mp3 out/script.txt
+          cd site
+          git checkout --orphan audio-new
+          git add -A
+          git commit -qm "Morning voice $DAY"
+          git push -f origin HEAD:audio
+          echo "Latest: https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/audio/latest.mp3"
