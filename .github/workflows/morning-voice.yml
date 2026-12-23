@@ -2,7 +2,11 @@ name: Morning voice
 
 on:
   schedule:
-    - cron: "45 2 * * *"   # 5:45 AM Kuwait, so the mp3 is ready before the 6:44 page update
+    # GitHub's scheduled runs are best effort: they can start late or be dropped.
+    # Three tries (4:30, 5:15 and 6:00 AM Kuwait); later tries stop early once today's audio exists.
+    - cron: "30 1 * * *"
+    - cron: "15 2 * * *"
+    - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       date:
@@ -38,18 +42,25 @@ jobs:
           path: ~/.cache/kokoro
           key: kokoro-model-files-v1.0
 
-      - name: Install Kokoro and ffmpeg
-        run: |
-          pip install -r tools/requirements.txt
-          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
-
       - name: Pick the day
         run: |
           D="${{ github.event.inputs.date }}"
           [ -z "$D" ] && D=$(TZ=Asia/Kuwait date +%F)
           echo "DAY=$D" >> "$GITHUB_ENV"
+          if [ "${{ github.event_name }}" = schedule ] && git fetch -q --depth=1 origin audio 2>/dev/null \
+             && git show FETCH_HEAD:latest.json | grep -q "\"$D\""; then
+            echo "Today's audio already exists, nothing to do."
+            echo "DONE=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install Kokoro and ffmpeg
+        if: env.DONE != '1'
+        run: |
+          pip install -r tools/requirements.txt
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
 
       - name: Write the script
+        if: env.DONE != '1'
         run: |
           mkdir -p out
           if [ -f "scripts/$DAY.txt" ]; then
@@ -61,9 +72,11 @@ jobs:
           cat out/script.txt
 
       - name: Make the audio
+        if: env.DONE != '1'
         run: python3 tools/voice.py out/script.txt out/briefing.mp3
 
       - name: Publish to the audio branch (last 30 days, one commit)
+        if: env.DONE != '1'
         run: |
           git config user.name "news-voice bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
