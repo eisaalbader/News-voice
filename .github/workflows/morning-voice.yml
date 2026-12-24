@@ -2,11 +2,13 @@ name: Morning voice
 
 on:
   schedule:
-    # GitHub's scheduled runs are best effort: they can start late or be dropped.
-    # Three tries (4:30, 5:15 and 6:00 AM Kuwait); later tries stop early once today's audio exists.
-    - cron: "30 1 * * *"
-    - cron: "15 2 * * *"
-    - cron: "0 3 * * *"
+    # GitHub's scheduled runs are best effort: on 23 and 24 Dec none of them started at all.
+    # Kept as a backup, at odd minutes away from the busy top of the hour
+    # (4:07, 4:47 and 5:23 AM Kuwait); later tries stop early once today's audio exists.
+    # The dependable start is a push of runs/YYYY-MM-DD.txt to main (see README).
+    - cron: "7 1 * * *"
+    - cron: "47 1 * * *"
+    - cron: "23 2 * * *"
   workflow_dispatch:
     inputs:
       date:
@@ -14,7 +16,7 @@ on:
         required: false
   push:
     branches: [main, "claude/**"]
-    paths: ["scripts/*.txt", "tools/**", ".github/workflows/morning-voice.yml"]
+    paths: ["runs/*.txt", "scripts/*.txt", "tools/**", ".github/workflows/morning-voice.yml"]
 
 permissions:
   contents: write

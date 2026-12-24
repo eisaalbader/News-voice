@@ -2,7 +2,8 @@
 
 A free GitHub Actions job that reads the morning news briefing aloud for the Daily news page.
 
-- Tries every day at 4:30, 5:15 and 6:00 AM Kuwait (GitHub can start scheduled runs late or skip them); the first that works makes the audio, and on demand from the Actions tab (Run workflow).
+- Starts when a file `runs/YYYY-MM-DD.txt` is pushed to main (any content). This is the dependable start: GitHub's own schedule did not start at all on 23 and 24 Dec 2026.
+- Also tries on GitHub's schedule at 4:07, 4:47 and 5:23 AM Kuwait as a backup; later tries stop once today's audio exists.
 - Gathers stories from free feeds (`tools/feeds.json`), writes about five minutes of script
   (`tools/make_script.py`), reads it with Kokoro on the runner's CPU (`tools/voice.py`).
 - If `scripts/YYYY-MM-DD.txt` exists for the day, that script is read instead of the feed one.
